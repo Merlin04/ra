@@ -189,6 +189,22 @@ pub fn wrap_component(modules: &[&str]) {
                 ""
             },
         )
+        .header_contents(
+            "rs_iic_master_wrapper.h",
+            if cfg!(feature = "mod-r_iic_master") {
+                r#" #include "r_iic_master.h" #include "r_i2c_master_api.h" "#
+            } else {
+                ""
+            }
+        )
+        .header_contents(
+            "rs_adc_wrapper.h",
+            if cfg!(feature = "mod-r_adc") {
+                r#" #include "r_adc.h" #include "r_adc_api.h" "#
+            } else {
+                ""
+            }
+        )
         .use_core()
         .clang_arg(format!("-D{bsp_mcu_group}=1"))
         .clang_args(
@@ -236,6 +252,38 @@ pub fn wrap_component(modules: &[&str]) {
             // Those two are consts to do bit logic
             .constified_enum_module("e_ioport_cfg_options")
             .constified_enum_module("e_ioport_peripheral")
+    } else {
+        bindgen
+    };
+
+    let bindgen = if cfg!(feature = "mod-r_iic_master") {
+        bindgen
+            .allowlist_item(".*iic_.*")
+            .allowlist_item(".*i2c_.*")
+            .allowlist_item(".*IIC_.*")
+            .allowlist_item(".*I2C_.*")
+            .rustified_enum("e_i2c_master_rate")
+            .rustified_enum("e_i2c_master_addr_mode")
+            .rustified_enum("e_i2c_master_event")
+            .rustified_enum("e_iic_master_timeout_mode")
+            .rustified_enum("e_iic_master_timeout_scl_low")
+    } else {
+        bindgen
+    };
+    
+    let bindgen = if cfg!(feature = "mod-r_adc") {
+        bindgen
+            .allowlist_item(".*adc_.*")
+            .allowlist_item(".*ADC_.*")
+            .rustified_enum("e_adc_mode")
+            .rustified_enum("e_adc_resolution")
+            .rustified_enum("e_adc_alignment")
+            .rustified_enum("e_adc_trigger")
+            .rustified_enum("e_adc_event")
+            .rustified_enum("e_adc_channel")
+            .rustified_enum("e_adc_group_id")
+            .constified_enum_module("e_adc_group_mask")
+            .rustified_enum("e_adc_state")
     } else {
         bindgen
     };
@@ -296,6 +344,8 @@ fn main() {
     add_module!(modules, "mod-r_ether_phy_target_ksz8091rnb");
     add_module!(modules, "mod-r_ether_phy_target_dp83620");
     add_module!(modules, "mod-r_ether_phy_target_ksz8041");
+    add_module!(modules, "mod-r_iic_master");
+    add_module!(modules, "mod-r_adc");
 
     wrap_component(&modules);
 }

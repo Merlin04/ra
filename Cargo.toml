@@ -11,6 +11,9 @@ exclude = []
 resolver = "2"
 
 [workspace.dependencies]
-ra-fsp-sys = { version = "0.1.10", default-features = false }
-ra6m3-pac = { version = "0.1.10", package = "ra6m3-fsp-pac", default-features = false }
-ra4m1-pac = { version = "0.1.10", package = "ra4m1-fsp-pac", default-features = false }
+#ra-fsp-sys = { version = "0.1.10", default-features = false }
+#ra6m3-pac = { version = "0.1.10", package = "ra6m3-fsp-pac", default-features = false }
+#ra4m1-pac = { version = "0.1.10", package = "ra4m1-fsp-pac", default-features = false }
+ra-fsp-sys = { path = "./ra-fsp-sys", version = "0.1.10", default-features = false }
+ra6m3-pac = { path = "./pac/ra6m3", version = "0.1.10", package = "ra6m3-fsp-pac", default-features = false }
+ra4m1-pac = { path = "./pac/ra4m1", version = "0.1.10", package = "ra4m1-fsp-pac", default-features = false }

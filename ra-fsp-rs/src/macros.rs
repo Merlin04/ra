@@ -66,3 +66,13 @@ macro_rules! event_link_select {
         }
     };
 }
+
+macro_rules! fsp_try {
+    ($call:expr) => {
+        match unsafe { $call } {
+            0 => Ok(()),
+            err => Err(err),
+        }
+    };
+}
+pub(crate) use fsp_try;

@@ -145,6 +145,16 @@ mod r_ioport_impl {
     unsafe impl Sync for ioport_pin_cfg_t {}
 }
 
+#[cfg(feature = "mod-r_iic_master")]
+mod r_iic_master_impl {
+    use super::generated::*;
+    
+    unsafe impl Sync for i2c_master_callback_args_t {}
+    unsafe impl Sync for i2c_master_status_t {}
+    unsafe impl Sync for i2c_master_cfg_t {}
+    unsafe impl Sync for i2c_master_instance_t {}
+}
+
 #[cfg(feature = "mod-r_ether")]
 mod r_ether_impl {
     use super::generated::*;

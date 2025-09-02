@@ -16,8 +16,13 @@ pub use {
         ioport_instance_ctrl_t,
         ioport_instance_t,
         ioport_pin_cfg_t,
+        fsp_err_t,
+        IOPORT_CFG_PARAM_CHECKING_ENABLE
     },
 };
+use crate::macros::fsp_try;
+
+const _: () = assert!(IOPORT_CFG_PARAM_CHECKING_ENABLE == 0, "The FSP configuration option IOPORT_CFG_PARAM_CHECKING_ENABLE is not compatible with this crate, please disable it");
 
 pub struct IoPortInstance(UnsafePinned<ioport_instance_ctrl_t>);
 
@@ -41,16 +46,18 @@ pub mod _for_c_dyn_macro {
 
 unsafe impl IoPort for IoPortInstance {
     fn open(self: Pin<&mut Self>, conf: &'static ioport_cfg_t) -> Result<(), fsp_err_t> {
-        match unsafe { R_IOPORT_Open(get_mut(self), conf) } {
-            0 => Ok(()),
-            err => Err(err),
-        }
+        fsp_try!(R_IOPORT_Open(get_mut(self), conf))
     }
     fn close(self: Pin<&mut Self>) -> Result<(), fsp_err_t> {
-        match unsafe { R_IOPORT_Close(get_mut(self)) } {
-            0 => Ok(()),
-            err => Err(err),
-        }
+        fsp_try!(R_IOPORT_Close(get_mut(self)))
+    }
+    fn pin_write(self: Pin<&mut Self>, pin: bsp_io_port_pin_t, level: bsp_io_level_t) -> result<(), fsp_err_t> {
+        fsp_try!(R_IOPORT_PinWrite(get_mut(self), pin, level))
+    }
+    fn pin_read(self: Pin<&mut Self>, pin: bsp_io_port_pin_t) -> Result<bsp_io_level_t, fsp_err_t> {
+        let mut res: bsp_io_level_t = 0;
+        let err = fsp_try!(R_IOPORT_PinRead(get_mut(self), pin, &mut res as *mut _));
+        err.map(|_| res)
     }
     fn c_api(&self) -> &'static ioport_api_t {
         _for_c_dyn_macro::C_API
@@ -75,6 +82,11 @@ impl IoPortInstance {
     #[inline(always)]
     pub const fn ptr(&self) -> *mut ioport_instance_ctrl_t {
         UnsafePinned::raw_get(&raw const self.0)
+    }
+
+    pub fn get_pin<'a>(self: Pin<&'a Self>, pin: e_bsp_io_port_pin_t) -> IoPin<'a> {
+        
+        IoPin { p_ctrl: self.get_ref().ptr().cast(), pin, _marker: PhantomData }
     }
 }
 

@@ -1,6 +1,6 @@
 #![allow(non_upper_case_globals)]
 use {
-    crate::{log, pac::Interrupt, unsafe_pinned::UnsafePinned},
+    crate::{log, pac::Interrupt, unsafe_pinned::UnsafePinned, macros::fsp_try},
     core::{
         marker::PhantomData,
         mem::MaybeUninit,
@@ -502,15 +502,6 @@ impl<const BUF_SIZE: usize> DerefMut for Buffer<BUF_SIZE> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         unsafe { &mut *self.buf.get() }
     }
-}
-
-macro_rules! fsp_try {
-    ($call:expr) => {
-        match unsafe { $call } {
-            0 => Ok(()),
-            err => Err(err),
-        }
-    };
 }
 
 // fixme: not true on __CORTEX_M == 23

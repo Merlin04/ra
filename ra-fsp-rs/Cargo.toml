@@ -16,6 +16,7 @@ cortex-m = { version = "0.7.7", default-features = false }
 log = { version = "0.4.27", default-features = false, optional = true }
 ra6m3-pac = { workspace = true, optional = true, features = ["fsp"] }
 ra4m1-pac = { workspace = true, optional = true, features = ["fsp"] }
+embedded-hal = "1.0.0"
 
 smoltcp = { version = "0.12.0", default-features = false, optional = true }
 
@@ -38,6 +39,8 @@ mod-r_ether_phy_target_ics1894 = ["ra-fsp-sys/mod-r_ether_phy_target_ics1894"]
 mod-r_ether_phy_target_ksz8091rnb = ["ra-fsp-sys/mod-r_ether_phy_target_ksz8091rnb"]
 mod-r_ether_phy_target_ksz8041 = ["ra-fsp-sys/mod-r_ether_phy_target_ksz8041"]
 mod-r_ether_phy_target_dp83620 = ["ra-fsp-sys/mod-r_ether_phy_target_dp83620"]
+mod-r_iic_master = ["ra-fsp-sys/mod-r_iic_master"]
+mod-r_adc = ["ra-fsp-sys/mod-r_adc"]
 
 ra0e1 = []
 ra2a1 = []
